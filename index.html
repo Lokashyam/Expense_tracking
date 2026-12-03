@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Expense Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14201e;--muted:#5d6b68;--bg:#f2f6f4;--card:#fff;--line:#d9e2de;--green:#0f4c45;--green2:#0b3a35;--gold:#f2a900;--red:#b3261e;--sky:#1d5f8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e8f0ed;--muted:#9bb0aa;--bg:#0e1a18;--card:#152623;--line:#27403b;--green:#2fa090;--green2:#25887a;--gold:#f2b929;--red:#ff8a80;--sky:#6db7e8}}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Mukta',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+.custom-category{margin-top:8px}
+.auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.brand{background:var(--green2);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;background-image:repeating-linear-gradient(0deg,transparent 0 35px,rgba(255,255,255,.07) 35px 36px)}
+.brand h1{font-size:clamp(40px,6vw,72px);line-height:1;margin:0;font-weight:800}
+.brand h1 span{display:block;font-size:.38em;font-weight:500;color:var(--gold);margin-top:12px}
+.brand p{max-width:36ch;opacity:.88;margin:0}
+.formwrap{display:flex;align-items:center;justify-content:center;padding:32px}
+.box{width:100%;max-width:400px}
+.box h2{font-size:28px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+label{display:block;font-weight:500;margin:12px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.pw{position:relative}.pw input{padding-right:46px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;color:var(--muted);padding:6px;display:flex;border-radius:6px}.eye:hover{color:var(--ink)}
+.btn{background:var(--green);color:#fff;border:0;padding:12px 18px;border-radius:8px;font-weight:700;cursor:pointer;width:100%;margin-top:16px}
+.btn:hover{background:var(--green2)}
+.btn.sm{width:auto;margin:0;padding:8px 14px}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid var(--line)}
+.link{background:none;border:0;color:var(--green);font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+.switch{margin-top:16px;color:var(--muted)}
+.err{color:var(--red);min-height:22px;margin-top:8px;font-weight:500}
+header.top{background:var(--green2);color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header.top b{font-size:22px}
+header.top small{opacity:.8;display:block;line-height:1.2}
+.tabs{background:var(--card);border-bottom:2px solid var(--line);display:flex;gap:4px;padding:0 16px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:14px 20px;font-weight:700;font-size:17px;color:var(--muted);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(--gold)}
+main{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
+.bar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
+.bar>div{flex:1;min-width:150px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:10px;padding:12px 16px}
+.stat.gold{border-left-color:var(--gold)}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:26px;font-weight:800;line-height:1.3}
+.stat.over strong{color:var(--red)}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--green)}
+.cols{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.panel h3{margin:0 0 6px;font-size:19px}
+.cat{margin:10px 0}
+.cat div{display:flex;justify-content:space-between;font-size:15px;gap:8px}
+.cat .meter i{background:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--muted);font-weight:500;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.amt{text-align:right;font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+.del{background:none;border:0;color:var(--red);cursor:pointer;font-size:18px}
+.empty{color:var(--muted);padding:16px 0;text-align:center}
+.tag{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:13px;white-space:nowrap}
+.members{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.members .tag button{background:none;border:0;color:var(--red);cursor:pointer;padding:0 0 0 4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+.trip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;text-align:left;cursor:pointer;color:var(--ink)}
+.trip[aria-pressed=true]{border-color:var(--sky);box-shadow:0 0 0 3px color-mix(in srgb,var(--sky) 25%,transparent)}
+.trip b{font-size:18px;display:block}
+.trip small{color:var(--muted)}
+.trip .meter i{background:var(--sky)}
+fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled{opacity:.55}
+.paid{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:860px){.auth{grid-template-columns:1fr}.brand{padding:28px}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+
+<section id="app" class="hide">
+  <header class="top">
+    <div><b id="famTitle"></b><small id="userLine"></small></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sm ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" id="csvBtn">Download CSV</button>
+    </div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabD" aria-selected="true" aria-controls="paneD">Daily expense tracking</button>
+    <button role="tab" id="tabT" aria-selected="false" aria-controls="paneT">Trip expense</button>
+  </div>
+  <main>
+    <datalist id="familyNames"></datalist>
+    <!-- DAILY -->
+    <div id="paneD" role="tabpanel" aria-labelledby="tabD">
+      <div class="bar">
+        <div><label for="month">Month</label><input type="month" id="month"></div>
+      </div>
+      <div class="grid">
+        <div class="stat"><small>Spent this month</small><strong id="total">₹0</strong></div>
+        <div class="stat"><small>Biggest category</small><strong id="topCat" style="font-size:20px">–</strong></div>
+        <div class="stat gold"><small>Entries</small><strong id="count">0</strong></div>
+      </div>
+      <div class="cols">
+        <div>
+          <div class="panel"><h3>Expense</h3>
+            <form id="expForm">
+              <div class="row2"><div><label for="eDate">Date</label><input type="date" id="eDate" required></div><div><label for="eAmt">Amount (₹)</label><input type="number" id="eAmt" min="1" step="0.01" required></div></div>
+              <label for="eCat">Category</label><select id="eCat"></select><input id="eCatCustom" class="custom-category hide" maxlength="40" placeholder="Type your category" aria-label="Custom daily expense category">
+              <label for="eMode">Paid via</label><select id="eMode"><option>UPI</option><option>Cash</option><option>Card</option><option>Net banking</option></select>
+              <label for="eNote">Note (optional)</label><input id="eNote" maxlength="80" placeholder="e.g. Monthly ration">
+              <button class="btn" type="submit">Add expense</button>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="panel"><h3>Where the money went</h3><div id="cats"></div></div>
+          <div class="panel"><h3>Daily expenses</h3><div class="scroll" id="list"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRIPS -->
+    <div id="paneT" role="tabpanel" aria-labelledby="tabT" class="hide">
+      <div class="trips" id="tripCards"></div>
+      <div class="cols">
+        <div>
+          <div class="panel"><h3>Plan a new trip</h3>
+            <form id="tripForm">
+              <label for="tPlace">Trip Location</label><input id="tPlace" required maxlength="40" placeholder="e.g. Goa">
+              <div class="row2"><div><label for="tFrom">From</label><input type="date" id="tFrom" required></div><div><label for="tTo">To</label><input type="date" id="tTo" required></div></div>
+              <label for="tBud">Trip budget (₹)</label><input type="number" id="tBud" min="0" step="500" required>
+              <button class="btn" type="submit">Create trip</button>
+            </form>
+          </div>
+          <div class="panel" id="tAddPanel"><h3>Expense</h3>
+            <form id="tExpForm">
+              <label for="xPlace">Trip Location</label><input id="xPlace" list="tripList" required maxlength="40" placeholder="e.g. Goa" autocomplete="off"><datalist id="tripList"></datalist>
+              <div class="row2"><div><label for="xDate">Date</label><input type="date" id="xDate" required></div><div><label for="xAmt">Amount (₹)</label><input type="number" id="xAmt" min="1" step="0.01" required></div></div>
+              <label for="xCat">Category</label><select id="xCat"></select><input id="xCatCustom" class="custom-category hide" maxlength="40" placeholder="Type your category" aria-label="Custom trip expense category">
+              <div class="row2"><div><label for="xWho">Spent by</label><input id="xWho" list="familyNames" maxlength="40" placeholder="Enter family member name" required></div><div><label for="xMode">Paid via</label><select id="xMode"><option>UPI</option><option>Cash</option><option>Card</option><option>Net banking</option></select></div></div>
+              <label for="xNote">Note (optional)</label><input id="xNote" maxlength="80" placeholder="e.g. Train tickets">
+              <button class="btn" type="submit">Add expense</button>
+            </form>
+          </div>
+        </div>
+        <div id="tripDetail">
+          <div class="panel"><p class="empty">Create your first trip on the left, then pick it to start adding expenses.</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script>
+const CATS=["Two wheeler service","Four wheeler service","Snacks","Petrol/diesel","Education fees","Eating out","Cinemas (others)","Tax bills","Electricity bills","Groceries (Maha)","Gas cylinders","Shopping (Groceries)","Shopping (Dress)","Electronic gadget","Others"];
+const TCATS=["Food hotel","Snacks","Hotel Room stay","Petrol","Diesel","Transport fee","Others"];
+const $=id=>document.getElementById(id);
+const inr=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dmy=d=>d.split("-").reverse().join("/");
+let mem={};
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return mem[k]??d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}
+};
+async function hash(p){
+  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("gk:"+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  catch(e){let h=5381;for(const c of "gk:"+p)h=((h<<5)+h+c.charCodeAt(0))>>>0;return "f"+h}
+}
+let user=null,data=null,curTrip=null;
+const dkey=()=>"gk2_data_guest";
+const save=()=>store.set(dkey(),data);
+const opt=a=>a.map(c=>`<option>${esc(c)}</option>`).join("");
+const sumBy=(rows,key)=>{const o={};rows.forEach(x=>o[x[key]]=(o[x[key]]||0)+x.amt);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+
+/* No-login mode: use one local profile on this device. */
+function start(){
+  user={email:"guest",name:"Guest"};
+  data=store.get(dkey(),{members:[],expenses:[],budget:0,trips:[]});
+  data.trips=data.trips||[];
+  data.members=Array.isArray(data.members)?data.members.filter(n=>n && n!=="Guest"):[];
+  $("app").classList.remove("hide");
+  $("famTitle").textContent="Expense Tracker";
+  $("userLine").textContent="Saved on this device";
+  const now=new Date(),today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  $("month").value=today.slice(0,7);$("eDate").value=today;$("xDate").value=today;$("tFrom").value=today;$("tTo").value=today;
+  $("eCat").innerHTML=opt(CATS);$("xCat").innerHTML=opt(TCATS);
+  curTrip=data.trips.length?data.trips[0].id:null;
+  renderDaily();renderTrips();
+}
+
+/* tabs */
+function showTab(t){
+  const d=t==="D";
+  $("paneD").classList.toggle("hide",!d);$("paneT").classList.toggle("hide",d);
+  $("tabD").setAttribute("aria-selected",d);$("tabT").setAttribute("aria-selected",!d);
+}
+$("tabD").onclick=()=>showTab("D");$("tabT").onclick=()=>showTab("T");
+
+/* daily */
+function renderDaily(){
+  $("familyNames").innerHTML=data.members.map(name=>`<option value="${esc(name)}">`).join("");
+  const mo=$("month").value;
+  const rows=data.expenses.filter(x=>x.date.startsWith(mo)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const total=rows.reduce((s,x)=>s+x.amt,0);
+  $("total").textContent=inr(total);$("count").textContent=rows.length;
+  const by=sumBy(rows,"cat");
+  $("topCat").textContent=by[0]?by[0][0]:"–";
+  $("cats").innerHTML=by.length?by.map(([c,v])=>`<div class="cat"><div><span>${esc(c)}</span><b>${inr(v)} · ${Math.round(v/total*100)}%</b></div><div class="meter"><i style="width:${v/by[0][1]*100}%"></i></div></div>`).join(""):'<p class="empty">No spending yet for this month. Add your first expense.</p>';
+  $("list").innerHTML=rows.length?`<table><thead><tr><th>Date</th><th>Details</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td>${dmy(x.date)}</td><td>${esc(x.cat)}<br><small style="color:var(--muted)">${esc(x.note||"")} <span class="tag">${esc(x.mode)}</span></small></td><td class="amt">${inr(x.amt)}</td><td><button class="del" data-d="${x.id}" aria-label="Delete expense">🗑</button></td></tr>`).join("")}</tbody></table>`:'<p class="empty">Nothing to show for this month.</p>';
+}
+
+function setupCustomCategory(selectId,inputId){
+  const select=$(selectId),input=$(inputId);
+  const update=()=>{
+    const custom=select.value==="Others";
+    input.classList.toggle("hide",!custom);
+    input.required=custom;
+    if(!custom) input.value="";
+  };
+  select.addEventListener("change",update);
+  update();
+}
+setupCustomCategory("eCat","eCatCustom");
+setupCustomCategory("xCat","xCatCustom");
+function registerMember(name){
+  name=name.trim();
+  if(name && !data.members.some(x=>x.toLowerCase()===name.toLowerCase()))data.members.push(name);
+  return name;
+}
+const selectedCategory=(selectId,inputId)=>{
+  const selected=$(selectId).value;
+  return selected==="Others" ? ($(inputId).value.trim() || "Other") : selected;
+};
+
+$("expForm").onsubmit=e=>{
+  e.preventDefault();
+  data.expenses.push({id:Date.now(),date:$("eDate").value,amt:parseFloat($("eAmt").value),cat:selectedCategory("eCat","eCatCustom"),who:"",mode:$("eMode").value,note:$("eNote").value.trim()});
+  save();$("month").value=$("eDate").value.slice(0,7);$("eAmt").value="";$("eNote").value="";$("eCatCustom").value="";$("eCat").value="Others";$("eCat").dispatchEvent(new Event("change"));renderDaily();
+};
+$("list").onclick=e=>{const id=e.target.dataset.d;if(id&&confirm("Delete this expense?")){data.expenses=data.expenses.filter(x=>x.id!=id);save();renderDaily()}};
+$("month").onchange=renderDaily;
+
+/* trips */
+const tTotal=t=>t.exp.reduce((s,x)=>s+x.amt,0);
+function renderTrips(){
+  $("tripCards").innerHTML=data.trips.map(t=>{const s=tTotal(t),p=t.budget?Math.min(100,s/t.budget*100):0;
+    return `<button class="trip" data-t="${t.id}" aria-pressed="${t.id===curTrip}"><b>${esc(t.place)}</b><small>${dmy(t.from)} – ${dmy(t.to)}</small><div style="margin-top:6px"><b style="font-size:17px;${t.budget&&s>t.budget?"color:var(--red)":""}">${inr(s)}</b> <small>${t.budget?"of "+inr(t.budget):"no budget set"}</small></div><div class="meter"><i style="width:${p}%"></i></div></button>`}).join("");
+  const t=data.trips.find(x=>x.id===curTrip);
+  $("tripList").innerHTML=data.trips.map(x=>`<option value="${esc(x.place)}">`).join("");$("xPlace").value=t?t.place:"";
+  if(!t){$("tripDetail").innerHTML='<div class="panel"><p class="empty">Create your first trip on the left, then pick it to start adding expenses.</p></div>';return}
+  const s=tTotal(t),left=t.budget-s;
+  const days=Math.max(1,Math.round((new Date(t.to)-new Date(t.from))/864e5)+1);
+  const by=sumBy(t.exp,"cat"),paid=sumBy(t.exp,"who"),share=data.members.length?s/data.members.length:s;
+  const rows=[...t.exp].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $("tripDetail").innerHTML=`
+  <div class="grid">
+    <div class="stat"><small>Spent so far</small><strong>${inr(s)}</strong></div>
+    ${t.budget?`<div class="stat gold ${left<0?"over":""}"><small>${left<0?"Over budget by":"Budget left"}</small><strong>${inr(Math.abs(left))}</strong></div>`:`<div class="stat gold"><small>Trip budget</small><strong style="font-size:20px">Not set</strong></div>`}
+    <div class="stat"><small>Per day (${days} days)</small><strong>${inr(s/days)}</strong></div>
+  </div>
+  <div class="panel"><h3>${esc(t.place)} · by category</h3>${by.length?by.map(([c,v])=>`<div class="cat"><div><span>${esc(c)}</span><b>${inr(v)}</b></div><div class="meter"><i style="width:${v/by[0][1]*100}%"></i></div></div>`).join(""):'<p class="empty">No trip expenses yet. Add the first one.</p>'}</div>
+  <div class="panel"><h3>Who paid, and fair share</h3>${paid.length?paid.map(([w,v])=>{const d=v-share;return `<div class="paid"><span>${esc(w)} paid ${inr(v)}</span><b style="color:${d>=0?"var(--green)":"var(--red)"}">${d>=0?"gets back ":"owes "}${inr(Math.abs(d))}</b></div>`}).join("")+`<p class="sub" style="margin-top:8px">Equal share per member: ${inr(share)} (${data.members.length} members)</p>`:'<p class="empty">Nothing paid yet.</p>'}</div>
+  <div class="panel"><h3>Trip expenses</h3><div class="scroll">${rows.length?`<table><thead><tr><th>Date</th><th>Details</th><th>Spent by</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td>${dmy(x.date)}</td><td>${esc(x.cat)}<br><small style="color:var(--muted)">${esc(x.note||"")} ${x.mode?`<span class="tag">${esc(x.mode)}</span>`:""}</small></td><td>${esc(x.who)}</td><td class="amt">${inr(x.amt)}</td><td><button class="del" data-x="${x.id}" aria-label="Delete expense">🗑</button></td></tr>`).join("")}</tbody></table>`:'<p class="empty">Nothing here yet.</p>'}</div>
+  <button class="btn sm ghost" style="margin-top:12px;color:var(--red)" data-deltrip="${t.id}">Delete this trip</button></div>`;
+}
+$("tripForm").onsubmit=e=>{
+  e.preventDefault();
+  if($("tTo").value<$("tFrom").value)return alert("The end date is before the start date. Fix the dates and try again.");
+  const t={id:Date.now(),name:$("tPlace").value.trim(),place:$("tPlace").value.trim(),from:$("tFrom").value,to:$("tTo").value,budget:Number($("tBud").value)||0,exp:[]};
+  data.trips.push(t);curTrip=t.id;save();e.target.reset();$("tFrom").value=$("tTo").value=t.from;renderTrips();
+};
+$("tripCards").onclick=e=>{const b=e.target.closest("[data-t]");if(b){curTrip=Number(b.dataset.t);renderTrips()}};
+$("tExpForm").onsubmit=e=>{
+  e.preventDefault();const place=$("xPlace").value.trim(),date=$("xDate").value;
+  let t=data.trips.find(x=>x.place.toLowerCase()===place.toLowerCase());
+  if(!t){t={id:Date.now(),name:place,place,from:date,to:date,budget:0,exp:[]};data.trips.push(t)}
+  else{if(date<t.from)t.from=date;if(date>t.to)t.to=date}
+  curTrip=t.id;
+  t.exp.push({id:Date.now(),date:$("xDate").value,amt:parseFloat($("xAmt").value),cat:selectedCategory("xCat","xCatCustom"),who:registerMember($("xWho").value),mode:$("xMode").value,note:$("xNote").value.trim()});
+  save();$("xAmt").value="";$("xNote").value="";$("xCatCustom").value="";$("xCat").value="Others";$("xCat").dispatchEvent(new Event("change"));renderTrips();
+};
+$("tripDetail").onclick=e=>{
+  const t=data.trips.find(x=>x.id===curTrip);if(!t)return;
+  if(e.target.dataset.x&&confirm("Delete this trip expense?")){t.exp=t.exp.filter(x=>x.id!=e.target.dataset.x);save();renderTrips()}
+  if(e.target.dataset.deltrip&&confirm("Delete this whole trip and all its expenses?")){data.trips=data.trips.filter(x=>x.id!==t.id);curTrip=data.trips[0]?.id||null;save();renderTrips()}
+};
+
+/* export */
+$("csvBtn").onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const all=[...data.expenses.map(x=>["Daily","",x.date,x.cat,x.amt,x.who,x.note]),...data.trips.flatMap(t=>t.exp.map(x=>["Trip",t.place,x.date,x.cat,x.amt,x.who,x.note]))].sort((a,b)=>a[2].localeCompare(b[2]));
+  const csv=["Type,Trip,Date,Category,Amount (INR),Paid by,Note",...all.map(r=>r.map(q).join(","))].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="family-expenses.csv";a.click();
+};
+// Migrate the previous signed-in profile's data, if one exists.
+const oldSession=store.get("gk2_session",null);
+if(!store.get(dkey(),null) && oldSession){
+  const oldData=store.get("gk2_data_"+oldSession,null);
+  if(oldData) store.set(dkey(),oldData);
+}
+start();
+</script>
+</body>
+</html>
